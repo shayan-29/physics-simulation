@@ -1,0 +1,2 @@
+Checks: 'modernize-use-include,clang-analyzer-*,-clang-analyzer-deadcode-*'
+WarningsAsErrors: '*'

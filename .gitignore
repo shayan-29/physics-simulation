@@ -1,0 +1,16 @@
+# Ignore all builds
+build/*
+
+# Ignore any executables
+bin/*
+
+# Ignore Mac specific files
+.DS_Store
+
+# Ignore any compiled shaders
+*.spv
+
+# QtCreator 4.8< compilation database 
+compile_commands.json
+
+.cache

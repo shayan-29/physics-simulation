@@ -1,0 +1,45 @@
+//COMPUTE SHADER
+#version 450
+
+struct Particle {
+	vec2 position;
+	vec2 velocity;
+    vec4 color;
+};
+
+layout (binding = 2) uniform ParameterUBO {
+    float deltaTime;
+} ubo;
+
+layout(std140, binding = 3) readonly buffer ParticleSSBOIn {
+   Particle particlesIn[ ];
+};
+
+layout(std140, binding = 4) buffer ParticleSSBOOut {
+   Particle particlesOut[ ];
+};
+
+// This defines the number invocations of this compute shader in the current work group.
+layout (local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+void main() 
+{
+    // Similar to other shader types, compute shaders have their own set of builtin input variables.
+    // Built-ins are always prefixed with gl_. One such built-in is gl_GlobalInvocationID, a
+    // variable that uniquely identifies the current compute shader invocation across the current 
+    // dispatch. We use this to index into our particle array.
+    uint index = gl_GlobalInvocationID.x;  
+
+    Particle particleIn = particlesIn[index];
+
+    particlesOut[index].position = particleIn.position + particleIn.velocity.xy * ubo.deltaTime;
+    particlesOut[index].velocity = particleIn.velocity;
+
+    // Flip movement at window border
+    if ((particlesOut[index].position.x <= -1.0) || (particlesOut[index].position.x >= 1.0)) {
+        particlesOut[index].velocity.x = -particlesOut[index].velocity.x;
+    }
+    if ((particlesOut[index].position.y <= -1.0) || (particlesOut[index].position.y >= 1.0)) {
+        particlesOut[index].velocity.y = -particlesOut[index].velocity.y;
+    }
+}
